@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101a2b">
+    <meta name="description" content="TrialCulprit is an experiment intelligence platform for recording research outcomes, root causes, and lessons learned.">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>TrialCulprit — Experiment Intelligence</title>
+    <link rel="stylesheet" href="stylesheet.css">
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">⌁</div>
+            <div>
+                <div class="brand-name">Trial<span>Culprit</span></div>
+                <div class="brand-sub">EXPERIMENT INTELLIGENCE</div>
+            </div>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav class="nav">
+            <button class="active" onclick="showSection('overview',this)">
+                <span class="ico">▦</span><span>Overview</span>
+            </button>
+            <button onclick="showSection('ledger',this)">
+                <span class="ico">▤</span><span>Experiment ledger</span>
+            </button>
+            <button onclick="showSection('projects',this)">
+                <span class="ico">⌘</span><span>Projects & lineage</span>
+            </button>
+            <button onclick="showSection('analytics',this)">
+                <span class="ico">◫</span><span>Failure analytics</span>
+            </button>
+        </nav>
+
+        <div class="nav-label" style="margin-top:20px">Discover</div>
+
+        <nav class="nav">
+            <button onclick="setWorkspace('public')">
+                <span class="ico">◎</span><span>Public findings</span>
+            </button>
+            <button onclick="focusSearch()">
+                <span class="ico">⌕</span><span>Already tried?</span>
+            </button>
+        </nav>
+
+        <div class="side-bottom">
+            <div class="lab-chip">
+                <div class="avatar">RL</div>
+                <div>
+                    <strong>Research Lab</strong>
+                    <small>Private workspace</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                Workspace <span style="margin:0 8px">/</span>
+                <strong id="crumb">Overview</strong>
+            </div>
+
+            <div class="top-actions">
+                <select class="workspace" id="workspace-select"
+                    onchange="setWorkspace(this.value)">
+                    <option value="private">◉ Private Lab</option>
+                    <option value="public">◎ Public Feed</option>
+                </select>
+
+                <button class="btn btn-primary" onclick="openModal()">
+                    ＋ <span>Log experiment</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <section class="welcome">
+                <div>
+                    <div class="eyebrow">Your lab's collective memory</div>
+                    <h1>Make every experiment count.</h1>
+                    <p>Capture the dead ends. Find the culprit. Give the next researcher a head start.</p>
+                </div>
+
+                <div class="live-note">
+                    <i></i>
+                    <span id="workspace-label">Private lab workspace</span>
+                </div>
+            </section>
+
+            <section class="search-panel" id="search-panel">
+                <div class="search-heading">
+                    <div>
+                        <h2>Already tried?</h2>
+                        <p>Search methods, materials, parameters or hypotheses before your next run.</p>
+                    </div>
+                    <span style="font-size:11px;color:#9aa5b4">
+                        ⌕ Smart ledger search
+                    </span>
+                </div>
+
+                <div class="search-wrap">
+                    <span>⌕</span>
+                    <input id="search"
+                        placeholder='Search e.g. "PCR", "catalyst", "temperature", "overfitting"…'
+                        oninput="render()">
+                </div>
+
+                <div class="filters">
+                    <span class="filter-label">Status</span>
+
+                    <button class="chip active" data-status="all"
+                        onclick="statusFilter('all',this)">All runs</button>
+
+                    <button class="chip status-failed" data-status="Failed"
+                        onclick="statusFilter('Failed',this)">Failed</button>
+
+                    <button class="chip" data-status="Partial Success"
+                        onclick="statusFilter('Partial Success',this)">Partial</button>
+
+                    <button class="chip" data-status="Inconclusive"
+                        onclick="statusFilter('Inconclusive',this)">Inconclusive</button>
+
+                    <button class="chip status-break" data-status="Breakthrough"
+                        onclick="statusFilter('Breakthrough',this)">Breakthrough</button>
+
+                    <span class="filter-label" style="margin-left:12px">Culprit</span>
+
+                    <select id="culprit-filter" onchange="render()">
+                        <option value="all">All categories</option>
+                        <option>Equipment Drift</option>
+                        <option>Wrong Concentration</option>
+                        <option>Contamination</option>
+                        <option>Overfitting</option>
+                        <option>Parameter Mismatch</option>
+                        <option>Thermal Instability</option>
+                        <option>Protocol Gap</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="stats">
+                <div class="stat">
+                    <div class="stat-top">
+                        Total logged runs <span class="stat-icon">▤</span>
+                    </div>
+                    <div class="stat-num" id="total">0</div>
+                    <div class="stat-foot">Experiments in your ledger</div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-top">
+                        Failed / dead ends
+                        <span class="stat-icon" style="background:#fff0ee;color:#d2635d">↘</span>
+                    </div>
+                    <div class="stat-num" id="failed" style="color:#df655d">0</div>
+                    <div class="stat-foot"><b>Lessons saved</b> from repeat attempts</div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-top">
+                        Breakthroughs
+                        <span class="stat-icon" style="background:#eaf7f1;color:#278767">✦</span>
+                    </div>
+                    <div class="stat-num" id="breakthrough" style="color:#278767">0</div>
+                    <div class="stat-foot">Successful outcomes recorded</div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-top">
+                        Active projects
+                        <span class="stat-icon" style="background:#fff6e7;color:#c88a27">⌘</span>
+                    </div>
+                    <div class="stat-num" id="projects">0</div>
+                    <div class="stat-foot">Distinct research efforts</div>
+                </div>
+            </section>
+
+            <section class="lower-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Project progress</h2>
+                        <small>Recent activity</small>
+                    </div>
+                    <div id="project-list"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Failure breakdown</h2>
+                        <small>By root cause</small>
+                    </div>
+                    <div class="breakdown" id="breakdown"></div>
+                </div>
+            </section>
+
+            <section id="ledger">
+                <div class="ledger-head">
+                    <div>
+                        <h2>
+                            Experiment ledger
+                            <span id="count" style="font:600 11px DM Sans;background:#e9edf3;color:#6c7b8e;padding:5px 8px;border-radius:6px;margin-left:7px">
+                                0 runs
+                            </span>
+                        </h2>
+                        <p>Each run is a lesson. Each lesson moves research forward.</p>
+                    </div>
+
+                    <div class="ledger-tools">
+                        <select id="sort" onchange="render()">
+                            <option value="recent">Most recent</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="title">Project name</option>
+                        </select>
+
+                        <button class="btn btn-light" onclick="resetFilters()">↺ Reset</button>
+                    </div>
+                </div>
+
+                <div class="cards" id="cards"></div>
+            </section>
+
+            <footer>
+                <span>TrialCulprit · Research memory, shared responsibly.</span>
+                <span>Prototype · Data stored in this browser</span>
+            </footer>
+
+        </main>
+    </div>
+</div>
+
+<!-- Add experiment modal -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+        <div class="modal-head">
+            <div>
+                <h2>Log an experiment</h2>
+                <p>Record what happened so the next researcher can build on it.</p>
+            </div>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+
+        <form id="experiment-form">
+            <div class="form">
+
+                <div class="field">
+                    <label>Project title *</label>
+                    <input required name="title" placeholder="e.g. Polymer conductivity optimization">
+                </div>
+
+                <div class="field">
+                    <label>Hypothesis *</label>
+                    <input required name="hypothesis" placeholder="What were you trying to prove?">
+                </div>
+
+                <div class="field">
+                    <label>Outcome status *</label>
+                    <select name="status" required>
+                        <option>Failed</option>
+                        <option>Partial Success</option>
+                        <option>Inconclusive</option>
+                        <option>Breakthrough</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Root-cause category *</label>
+                    <select name="culprit" required>
+                        <option>Equipment Drift</option>
+                        <option>Wrong Concentration</option>
+                        <option>Contamination</option>
+                        <option>Overfitting</option>
+                        <option>Parameter Mismatch</option>
+                        <option>Thermal Instability</option>
+                        <option>Protocol Gap</option>
+                        <option>Unknown</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>Parameters & variables tested *</label>
+                    <input required name="parameters" placeholder="e.g. temperature 80°C, pH 6.5, batch 03">
+                </div>
+
+                <div class="field full">
+                    <label>The culprit — what went wrong? *</label>
+                    <textarea required name="details" placeholder="Describe the failure point and what evidence supports the root cause…"></textarea>
+                </div>
+
+                <div class="field full">
+                    <label>Recommended next step *</label>
+                    <textarea required name="next" placeholder="What should the next researcher change, verify or avoid?"></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Research domain</label>
+                    <select name="domain">
+                        <option>Chemistry / Materials</option>
+                        <option>Biology / PCR</option>
+                        <option>Data Science / ML</option>
+                        <option>Physics / Hardware</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Visibility</label>
+                    <select name="visibility">
+                        <option value="private">Private lab workspace</option>
+                        <option value="public">Public open feed</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>Attachment reference (optional)</label>
+                    <input name="attachment" placeholder="Filename, drive link or lab record ID">
+                </div>
+
+            </div>
+
+            <div class="modal-foot">
+                <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save experiment ↗</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Experiment details modal -->
+<div class="modal-bg" id="detail-bg" onclick="if(event.target===this)closeDetail()">
+    <div class="modal">
+        <div class="modal-head">
+            <div>
+                <h2 id="detail-title">Experiment details</h2>
+                <p>Full run record and experiment lineage</p>
+            </div>
+            <button class="close" onclick="closeDetail()">×</button>
+        </div>
+
+        <div class="detail-body" id="detail-body"></div>
+
+        <div class="modal-foot">
+            <button class="btn btn-light" onclick="closeDetail()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">Experiment saved successfully.</div>
+
+<script src="script.js"></script>
+</body>
+</html>
