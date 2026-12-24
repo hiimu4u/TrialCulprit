@@ -232,9 +232,9 @@ function render() {
     document.getElementById("count").textContent = list.length + " runs";
 
     document.getElementById("workspace-label").textContent =
-        currentWorkspace === "public"
-            ? "Public open feed"
-            : "Private lab workspace";
+      currentWorkspace === "public"
+         ? "Demo public view (local only)"
+         : "Local workspace (this browser only)";
 
     document.getElementById("workspace-select").value = currentWorkspace;
 
